@@ -2,11 +2,150 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#0b2545">
 <title>MISSION MARCH 2027 – SCHOOL MONITORING APPLICATION</title>
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}</style>
+
+<!-- Early DNS & TLS Handshake for Faster Google Apps Script Loading -->
+<link rel="dns-prefetch" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
+<link rel="dns-prefetch" href="https://drive.google.com">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+
+<style>
+  :root{
+    --navy:#0b2545;--navy-mid:#133c6d;--blue:#1d5b96;--saffron:#ff7a00;--green:#138808;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    width:100%;height:100%;height:100dvh;
+    overflow:hidden;background:#eef3f8;
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+  }
+
+  /* Full-Screen Fit-to-Device Frame */
+  #appFrame{
+    position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+    border:0;display:block;background:#eef3f8;
+    opacity:0;transition:opacity .28s ease;
+  }
+  #appFrame.ready{opacity:1}
+
+  /* Instant Official Splash Loader */
+  #splash{
+    position:fixed;inset:0;z-index:10;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;text-align:center;color:#fff;
+    background:linear-gradient(145deg,var(--navy) 0%,var(--navy-mid) 60%,#1a528a 100%);
+    transition:opacity .3s ease,visibility .3s ease;
+  }
+  #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .tricolor{
+    position:fixed;top:0;left:0;right:0;height:5px;
+    background:linear-gradient(90deg,#ff9933 0%,#ff9933 33.3%,#fff 33.3%,#fff 66.6%,#138808 66.6%,#138808 100%);
+  }
+  .emblem{
+    width:74px;height:74px;border-radius:50%;background:#fff;padding:4px;
+    border:3px solid rgba(255,255,255,.9);
+    box-shadow:0 6px 20px rgba(0,0,0,.28);margin-bottom:14px;
+    object-fit:contain;
+  }
+  .dept{
+    display:inline-block;background:rgba(255,153,51,.2);
+    border:1px solid rgba(255,153,51,.6);color:#ffd29d;
+    font-size:10.5px;font-weight:800;letter-spacing:.09em;
+    padding:3px 10px;border-radius:20px;text-transform:uppercase;margin-bottom:8px;
+  }
+  h1{font-size:clamp(17px,4vw,22px);line-height:1.25;letter-spacing:.01em;margin-bottom:5px}
+  .sub{font-size:12px;color:#cde0f4;font-weight:700;letter-spacing:.05em;margin-bottom:22px}
+
+  /* Smooth Progress Bar */
+  .bar-wrap{
+    width:min(260px,80vw);height:6px;border-radius:99px;
+    background:rgba(255,255,255,.18);overflow:hidden;margin-bottom:12px;
+  }
+  .bar{
+    width:42%;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#ff9933,#ffd166,#38d39f);
+    animation:slide 1.15s ease-in-out infinite;
+  }
+  @keyframes slide{
+    0%{transform:translateX(-110%)}
+    100%{transform:translateX(260%)}
+  }
+  .status{font-size:12px;color:#dbe9f7;font-weight:600}
+
+  /* Slow-Network Fallback Button */
+  #fallbackBox{margin-top:18px;display:none}
+  #fallbackBox a{
+    display:inline-block;background:var(--saffron);color:#fff;
+    text-decoration:none;font-size:13px;font-weight:700;
+    padding:10px 18px;border-radius:8px;
+    box-shadow:0 4px 12px rgba(0,0,0,.25);
+  }
+</style>
 </head>
 <body>
-<iframe title="Mission March 2027 School Monitoring Application" src="https://script.google.com/macros/s/AKfycby2T1CKpWqwi49G1nVsGf99D8gmBxhQDCVlzXGATl0OKyStMm9DNAMxsAYv_BrlbXMd/exec" allow="camera *" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div id="splash" role="status" aria-live="polite">
+    <div class="tricolor"></div>
+    <img class="emblem" src="https://apfinance.gov.in/images/aplogo.png" alt="Government of Andhra Pradesh">
+    <span class="dept">Department of School Education</span>
+    <h1>MISSION MARCH 2027</h1>
+    <div class="sub">SCHOOL MONITORING APPLICATION · PRAKASAM &amp; MARKAPURAM</div>
+    <div class="bar-wrap"><div class="bar"></div></div>
+    <div class="status" id="loadStatus">Connecting to official portal…</div>
+    <div id="fallbackBox">
+      <a id="directLink" href="#" rel="noopener">Open Portal Directly ↗</a>
+    </div>
+  </div>
+
+  <iframe
+    id="appFrame"
+    title="MISSION MARCH 2027 – SCHOOL MONITORING APPLICATION"
+    allow="camera *; microphone *; geolocation *; fullscreen *; clipboard-write *"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+
+<script>
+  // Replace with your deployed Google Apps Script Web App URL (ending in /exec)
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwGVTD3KCRhG9-k3nsWqBw8NQDy8qaj6tfq3J1q3oQW7adBPCBwDRQYpm68rrzOhy4W/exec';
+
+  const frame = document.getElementById('appFrame');
+  const splash = document.getElementById('splash');
+  const statusEl = document.getElementById('loadStatus');
+  const fallbackBox = document.getElementById('fallbackBox');
+  const directLink = document.getElementById('directLink');
+
+  // Avoid cache-busting timestamp on every visit so browser/CDN reuse speeds up repeat opens
+  directLink.href = GAS_WEB_APP_URL;
+
+  let loaded = false;
+  function revealApp() {
+    if (loaded) return;
+    loaded = true;
+    frame.classList.add('ready');
+    splash.classList.add('hide');
+    setTimeout(() => { splash.style.display = 'none'; }, 350);
+  }
+
+  frame.addEventListener('load', revealApp);
+
+  // Start loading immediately
+  frame.src = GAS_WEB_APP_URL;
+
+  // Progressive status updates if mobile data is slow
+  setTimeout(() => {
+    if (!loaded) statusEl.textContent = 'Loading school directory & forms…';
+  }, 2500);
+
+  setTimeout(() => {
+    if (!loaded) {
+      statusEl.textContent = 'Taking longer than usual on this network…';
+      fallbackBox.style.display = 'block';
+    }
+  }, 7500);
+</script>
 </body>
 </html>
